@@ -33,7 +33,7 @@ if (typeof document !== 'undefined') {
     refresh.disabled = true;
     lastCheck = Date.now();
     try {
-      const url = 'https://api.github.com/repos/' + report.repository + '/actions/workflows/practice.yml/runs?branch=practice&per_page=5';
+      const url = 'https://api.github.com/repos/' + report.repository + '/actions/workflows/practice.yml/runs?branch=practice%2F01&per_page=5';
       const response = await fetch(url, {headers: {Accept: 'application/vnd.github+json'}});
       if (!response.ok) throw new Error('GitHub API HTTP ' + response.status);
       const data = await response.json();
@@ -69,12 +69,12 @@ if (typeof document !== 'undefined') {
     }
   }
 
-  if (report.branch === 'practice' && report.run_id) {
+  if (report.branch === 'practice/01' && report.run_id) {
     refresh.hidden = false;
     refresh.addEventListener('click', checkSubmission);
     checkSubmission();
     setInterval(() => { if (!document.hidden) checkSubmission(); }, 90000);
   } else {
-    state.textContent = 'ローカル／ブランチ確認用の採点結果です。practiceへの提出状況は公開Pagesで確認してください。';
+    state.textContent = 'ローカル／ブランチ確認用の採点結果です。practice/01への提出状況は公開Pagesで確認してください。';
   }
 }
