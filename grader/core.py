@@ -10,6 +10,7 @@ from pglast import parse_sql
 from pglast.parser import ParseError
 
 ROOT = Path(__file__).resolve().parents[1]
+CONFIG = json.loads((ROOT / 'dojo.json').read_text())
 DSN = os.environ.get('DATABASE_URL', 'postgresql://dojo:dojo@localhost:55432/dojo')
 VERDICTS = {'--': ('pending', '未提出'), 'AC': ('passed', '正解'), 'WA': ('failed', '不正解'), 'RE': ('failed', 'SQLエラー'), 'TLE': ('failed', '時間切れ')}
 
@@ -122,6 +123,6 @@ def report(results):
         'run_id': os.environ.get('GITHUB_RUN_ID', ''),
         'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT', ''),
         'commit': os.environ.get('GITHUB_SHA', 'local'),
-        'repository': os.environ.get('GITHUB_REPOSITORY', 'Yutarotaro/postgresql-dojo'),
+        'repository': os.environ.get('GITHUB_REPOSITORY', CONFIG['repository']),
         'results': results,
     }

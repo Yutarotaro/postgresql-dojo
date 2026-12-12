@@ -9,11 +9,11 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from grader.core import ROOT, curriculum
+from grader.core import CONFIG, ROOT, curriculum
 from grader.problems import examples, text_table
 
-PAGES = 'https://yutarotaro.github.io/postgresql-dojo/'
-REPO = 'Yutarotaro/postgresql-dojo'
+PAGES = CONFIG['pages']
+REPO = CONFIG['repository']
 
 
 def command(args, capture=False):
@@ -90,7 +90,7 @@ def wait_for_submission(sha, exercise_id):
                 if grade_job and grade_job['status'] == 'completed':
                     with tempfile.TemporaryDirectory() as directory:
                         download = subprocess.run(
-                            ['gh', 'run', 'download', str(run['id']), '--name', 'practice-report', '--dir', directory],
+                            ['gh', 'run', 'download', str(run['id']), '--repo', REPO, '--name', 'practice-report', '--dir', directory],
                             cwd=ROOT, capture_output=True, text=True,
                         )
                         if download.returncode == 0:
