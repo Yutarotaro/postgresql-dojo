@@ -6,6 +6,6 @@ productsをcategory別に集計してください。category、product_count、a
 
 1. [テーブル定義](../../docs/schema.md)を確認します。
 2. `answer.sql`にSQLを1文書きます。
-3. `uv run python -m grader 06`で採点します。
+3. `./dojo test 06`で採点します。
 
 各問題は独立しています。データは毎回初期状態に戻ります。

@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+case "${1:-menu}" in
+  menu)
+    exec uv run --frozen python -m grader.interactive
+    ;;
+  test)
+    shift
+    command -v uv >/dev/null 2>&1 || { echo 'uvをインストールしてください: https://docs.astral.sh/uv/' >&2; exit 1; }
+    if [ -z "${DATABASE_URL:-}" ]; then
+      docker info >/dev/null 2>&1 || { echo 'Docker Desktopを起動してから再実行してください。' >&2; exit 1; }
+      docker compose up -d --wait
+    fi
+    exec uv run --frozen python -m grader "$@"
+    ;;
+  preview)
+    [ -f site/index.html ] || { echo '先に ./dojo test を実行してください。' >&2; exit 1; }
+    echo 'http://localhost:8000 を開いてください。終了はCtrl+Cです。'
+    exec uv run --frozen python -m http.server 8000 --bind 127.0.0.1 --directory site
+    ;;
+  help|--help|-h)
+    printf '%s\n' './dojo               対話メニュー（問題・編集・採点・提出）' './dojo test 1        1問目を採点（DB起動・依存関係の準備も自動）' './dojo test          全問を採点' './dojo test --strict 未提出も失敗にする' './dojo preview       ローカルの結果画面を開くためのサーバーを起動' '' '提出: git add exercises/01/answer.sql && git commit -m "feat: 問題01に解答" && git push origin practice'
+    ;;
+  *) echo '不明なコマンドです。./dojo help を確認してください。' >&2; exit 2 ;;
+esac

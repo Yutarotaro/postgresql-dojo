@@ -1,0 +1,314 @@
+{
+  "customers": {
+    "columns": [
+      "id",
+      "name",
+      "city",
+      "joined_on"
+    ],
+    "rows": [
+      [
+        1,
+        "Aoi",
+        "Tokyo",
+        "2024-01-01"
+      ],
+      [
+        2,
+        "Ren",
+        "Osaka",
+        "2024-01-02"
+      ],
+      [
+        3,
+        "Mei",
+        "Tokyo",
+        "2024-02-01"
+      ],
+      [
+        4,
+        "Sora",
+        null,
+        "2024-02-10"
+      ],
+      [
+        5,
+        "Yui",
+        "Kyoto",
+        "2024-03-01"
+      ]
+    ],
+    "types": [
+      "integer",
+      "text",
+      "text",
+      "date"
+    ]
+  },
+  "products": {
+    "columns": [
+      "id",
+      "name",
+      "category",
+      "price",
+      "tags",
+      "attributes"
+    ],
+    "rows": [
+      [
+        1,
+        "Notebook",
+        "stationery",
+        "500",
+        [
+          "paper",
+          "sale"
+        ],
+        {
+          "color": "blue",
+          "weight": 200
+        }
+      ],
+      [
+        2,
+        "Pen",
+        "stationery",
+        "200",
+        [
+          "writing"
+        ],
+        {
+          "color": "black",
+          "weight": 20
+        }
+      ],
+      [
+        3,
+        "Mug",
+        "home",
+        "1200",
+        [
+          "sale",
+          "gift"
+        ],
+        {
+          "color": "blue",
+          "weight": 300
+        }
+      ],
+      [
+        4,
+        "Lamp",
+        "home",
+        "3000",
+        [
+          "gift"
+        ],
+        {
+          "color": "white",
+          "weight": 800
+        }
+      ],
+      [
+        5,
+        "Book",
+        "media",
+        "1200",
+        [
+          "paper"
+        ],
+        {
+          "weight": 400
+        }
+      ],
+      [
+        6,
+        "Poster",
+        "media",
+        "800",
+        [],
+        {}
+      ]
+    ],
+    "types": [
+      "integer",
+      "text",
+      "text",
+      "numeric",
+      "text[]",
+      "jsonb"
+    ]
+  },
+  "orders": {
+    "columns": [
+      "id",
+      "customer_id",
+      "ordered_at",
+      "status"
+    ],
+    "rows": [
+      [
+        101,
+        1,
+        "2024-01-01T10:00:00+00:00",
+        "paid"
+      ],
+      [
+        102,
+        2,
+        "2024-01-02T10:00:00+00:00",
+        "paid"
+      ],
+      [
+        103,
+        1,
+        "2024-01-03T10:00:00+00:00",
+        "pending"
+      ],
+      [
+        104,
+        3,
+        "2024-02-01T10:00:00+00:00",
+        "paid"
+      ],
+      [
+        105,
+        2,
+        "2024-02-02T10:00:00+00:00",
+        "cancelled"
+      ],
+      [
+        106,
+        1,
+        "2024-02-03T10:00:00+00:00",
+        "paid"
+      ],
+      [
+        107,
+        4,
+        "2024-02-04T10:00:00+00:00",
+        "paid"
+      ]
+    ],
+    "types": [
+      "integer",
+      "integer",
+      "timestamp with time zone",
+      "text"
+    ]
+  },
+  "order_items": {
+    "columns": [
+      "order_id",
+      "product_id",
+      "quantity",
+      "unit_price"
+    ],
+    "rows": [
+      [
+        101,
+        1,
+        2,
+        "500"
+      ],
+      [
+        101,
+        2,
+        1,
+        "200"
+      ],
+      [
+        102,
+        3,
+        1,
+        "1200"
+      ],
+      [
+        103,
+        4,
+        1,
+        "3000"
+      ],
+      [
+        104,
+        5,
+        2,
+        "1200"
+      ],
+      [
+        105,
+        2,
+        5,
+        "200"
+      ],
+      [
+        106,
+        1,
+        1,
+        "450"
+      ],
+      [
+        106,
+        3,
+        1,
+        "1200"
+      ],
+      [
+        107,
+        2,
+        2,
+        "200"
+      ]
+    ],
+    "types": [
+      "integer",
+      "integer",
+      "integer",
+      "numeric"
+    ]
+  },
+  "employees": {
+    "columns": [
+      "id",
+      "name",
+      "manager_id"
+    ],
+    "rows": [
+      [
+        1,
+        "CEO",
+        null
+      ],
+      [
+        2,
+        "Lead A",
+        1
+      ],
+      [
+        3,
+        "Lead B",
+        1
+      ],
+      [
+        4,
+        "Dev A",
+        2
+      ],
+      [
+        5,
+        "Dev B",
+        2
+      ],
+      [
+        6,
+        "Dev C",
+        3
+      ]
+    ],
+    "types": [
+      "integer",
+      "text",
+      "integer"
+    ]
+  }
+}

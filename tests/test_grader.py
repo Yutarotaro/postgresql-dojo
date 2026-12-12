@@ -51,7 +51,8 @@ def test_wrong_results_and_unsafe_statements_fail(exercise, source):
 
 def test_timeout_is_reported(exercise):
     result = core.grade(exercise, 'SELECT pg_sleep(5)')
-    assert result['status'] == 'failed'
+    assert result['verdict'] == 'TLE'
+    assert result['cases'][0]['verdict'] == 'TLE'
     assert '57014' in result['message']
 
 
@@ -90,14 +91,14 @@ def test_fixture_expectations_are_independently_anchored():
 
 
 def test_dashboard_escapes_content_and_counts_states():
-    base = {'id': 'test', 'mode': 'query', 'title': '<script>alert(1)</script>', 'chapter': 'test', 'task': '<b>task</b>', 'message': '<img src=x>'}
-    data = core.report([{**base, 'status': status} for status in ('pending', 'passed', 'failed')])
+    base = {**core.curriculum()[0], 'title': '<script>alert(1)</script>', 'chapter': 'test', 'task': '<b>task</b>', 'message': '<img src=x>'}
+    data = core.report([{**base, **core.outcome(code), 'cases': []} for code in ('--', 'AC', 'WA')])
     html = render(data)
     assert '<script>alert(1)</script>' not in html
     assert '&lt;script&gt;' in html
     assert 'value="1"' in html
     assert '33<small' in html
-    assert all(label in html for label in ('未着手', '合格', '要修正'))
+    assert all(label in html for label in ('未提出', 'AC', 'WA'))
 
 
 def test_cli_unknown_id_fails_without_report(tmp_path):
@@ -109,8 +110,8 @@ def test_cli_unknown_id_fails_without_report(tmp_path):
 def test_cli_strict_writes_report_before_failing(tmp_path, monkeypatch):
     from grader import __main__ as cli
 
-    exercise = {'id': 'empty', 'mode': 'query', 'title': 'test', 'chapter': 'test', 'task': 'test'}
-    folder = tmp_path / 'exercises' / 'empty'
+    exercise = core.curriculum()[0]
+    folder = tmp_path / 'exercises' / '01'
     folder.mkdir(parents=True)
     (folder / 'answer.sql').write_text('-- blank')
     monkeypatch.setattr(cli, 'ROOT', tmp_path)
@@ -120,9 +121,56 @@ def test_cli_strict_writes_report_before_failing(tmp_path, monkeypatch):
     assert (tmp_path / 'site' / 'index.html').exists()
     data = json.loads((tmp_path / 'site' / 'results.json').read_text())
     assert data['results'][0]['status'] == 'pending'
-    monkeypatch.setattr(sys, 'argv', ['grader'])
+    monkeypatch.setattr(sys, 'argv', ['grader', '1'])
     assert cli.main() == 0
     (folder / 'answer.sql').write_text('SELEC 1')
     assert cli.main() == 1
     data = json.loads((tmp_path / 'site' / 'results.json').read_text())
     assert data['results'][0]['status'] == 'failed'
+
+
+def test_verdicts_and_case_progress(exercise):
+    correct = core.grade(exercise, 'SELECT * FROM (VALUES (2),(2),(3)) t(value)')
+    assert correct['verdict'] == 'AC'
+    assert [case['verdict'] for case in correct['cases']] == ['AC', 'AC']
+    wrong = core.grade(exercise, 'SELECT 1 AS value')
+    assert wrong['verdict'] == 'WA'
+    assert [case['verdict'] for case in wrong['cases']] == ['WA', '--']
+    assert core.grade(exercise, 'SELEC 1')['verdict'] == 'RE'
+    assert core.grade(exercise, 'SELECT nope FROM customers')['verdict'] == 'RE'
+    assert core.grade(exercise, '-- blank')['verdict'] == '--'
+
+
+def test_dashboard_shows_failure_detail_and_submission_identity():
+    item = {**core.curriculum()[0], **core.outcome('WA'), 'message': '<unsafe>', 'cases': [{'name': 'base', 'verdict': 'WA'}], 'expected': {'rows': [[2]]}, 'actual': {'rows': [[1]]}}
+    data = core.report([item])
+    data.update(branch='practice', run_id='123', run_attempt='2', commit='abcdefg')
+    html = render(data)
+    assert '期待値' in html and '実際の結果' in html
+    assert 'WA · 不正解' in html
+    assert 'ケース 0/1 AC' in html
+    assert 'practice · commit abcdefg' in html
+    assert '&lt;unsafe&gt;' in html
+    assert '"run_id": "123"' in html
+
+
+def test_input_examples_match_real_database():
+    from grader.problems import examples
+
+    preview = json.loads((core.ROOT / 'fixtures/preview.json').read_text())
+    actual = core.evaluate('UPDATE customers SET name=name', {'mode': 'statement'}, 'base')
+    assert {name: table['rows'] for name, table in preview.items()} == actual
+    for exercise in core.curriculum():
+        inputs, outputs = examples(exercise)
+        assert inputs and outputs
+        for table in inputs + outputs:
+            assert all(len(row) == len(table['columns']) for row in table['rows'])
+
+
+def test_interactive_problem_selection_shows_input_and_output():
+    result = subprocess.run([sys.executable, '-m', 'grader.interactive'], input='1\nb\nq\n', capture_output=True, text=True)
+    assert result.returncode == 0
+    assert '入力:' in result.stdout and '出力例:' in result.stdout
+    assert 'customers' in result.stdout and 'Aoi' in result.stdout
+    assert 'exercises/01/answer.sql' in result.stdout
+    assert 'e 編集 / t 採点 / s 提出' in result.stdout
