@@ -1,0 +1,34 @@
+{
+  "base": {
+    "columns": [
+      "category"
+    ],
+    "rows": [
+      [
+        "home"
+      ],
+      [
+        "media"
+      ],
+      [
+        "stationery"
+      ]
+    ]
+  },
+  "edge": {
+    "columns": [
+      "category"
+    ],
+    "rows": [
+      [
+        "home"
+      ],
+      [
+        "media"
+      ],
+      [
+        "stationery"
+      ]
+    ]
+  }
+}

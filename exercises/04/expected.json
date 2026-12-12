@@ -1,0 +1,66 @@
+{
+  "base": {
+    "columns": [
+      "id",
+      "city"
+    ],
+    "rows": [
+      [
+        1,
+        "Tokyo"
+      ],
+      [
+        2,
+        "Osaka"
+      ],
+      [
+        3,
+        "Tokyo"
+      ],
+      [
+        4,
+        "unknown"
+      ],
+      [
+        5,
+        "Kyoto"
+      ]
+    ]
+  },
+  "edge": {
+    "columns": [
+      "id",
+      "city"
+    ],
+    "rows": [
+      [
+        1,
+        "Tokyo"
+      ],
+      [
+        2,
+        "Osaka"
+      ],
+      [
+        3,
+        "Tokyo"
+      ],
+      [
+        4,
+        "unknown"
+      ],
+      [
+        5,
+        "Kyoto"
+      ],
+      [
+        6,
+        "Tokyo"
+      ],
+      [
+        7,
+        "unknown"
+      ]
+    ]
+  }
+}

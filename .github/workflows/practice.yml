@@ -1,0 +1,86 @@
+name: Practice
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      strict:
+        description: '未着手も失敗にする（全問合格チャレンジ）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: practice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      report_ready: ${{ steps.pages.outcome == 'success' }}
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: dojo
+          POSTGRES_PASSWORD: dojo
+          POSTGRES_DB: dojo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U dojo -d dojo"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://dojo:dojo@localhost:5432/dojo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --dev
+      - name: Verify grader
+        run: uv run pytest -q
+      - name: Grade answers
+        id: answers
+        env:
+          STRICT: ${{ inputs.strict || false }}
+        run: |
+          if [ "$STRICT" = "true" ]; then
+            uv run python -m grader --strict
+          else
+            uv run python -m grader
+          fi
+      - name: Save report
+        if: ${{ !cancelled() && steps.answers.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: practice-report
+          path: site/
+          if-no-files-found: error
+      - name: Prepare Pages artifact
+        id: pages
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.answers.outcome != 'skipped' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+  deploy:
+    needs: grade
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.grade.outputs.report_ready == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy progress
+        id: deployment
+        uses: actions/deploy-pages@v4

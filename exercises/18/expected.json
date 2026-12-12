@@ -1,0 +1,38 @@
+{
+  "base": {
+    "columns": [
+      "id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Notebook"
+      ],
+      [
+        3,
+        "Mug"
+      ]
+    ]
+  },
+  "edge": {
+    "columns": [
+      "id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Notebook"
+      ],
+      [
+        3,
+        "Mug"
+      ],
+      [
+        7,
+        "Pencil"
+      ]
+    ]
+  }
+}
