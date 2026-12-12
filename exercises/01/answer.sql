@@ -1,1 +1,3 @@
--- このファイルにSQLを一から書いてください。
+SELECT id,name
+FROM customers 
+ORDER BY id ASC;
