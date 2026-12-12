@@ -68,7 +68,7 @@ jobs:
 
   merge:
     needs: grade
-    if: ${{ github.ref == 'refs/heads/practice' && github.event_name != 'pull_request' && needs.grade.result == 'success' }}
+    if: ${{ github.ref == 'refs/heads/practice/01' && github.event_name != 'pull_request' && needs.grade.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -95,7 +95,7 @@ jobs:
 
   deploy:
     needs: [grade, merge]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/practice' && github.event_name != 'pull_request' && needs.grade.outputs.report_ready == 'true' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/practice/01' && github.event_name != 'pull_request' && needs.grade.outputs.report_ready == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

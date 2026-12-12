@@ -6,14 +6,14 @@ SQLを一から書き、GitHub Actionsのテストを通して学ぶ24問の演�
 
 ## 解いてpushする
 
-学習用の`practice`ブランチへpushすると、Actionsが自動採点し、[Pages](https://yutarotaro.github.io/postgresql-dojo/)を更新します。変更した解答がすべてACならmainへ自動マージします。自分でPRやマージを操作する必要はありません。
+学習用の`practice/01`ブランチへpushすると、Actionsが自動採点し、[Pages](https://yutarotaro.github.io/postgresql-dojo/)を更新します。変更した解答がすべてACならmainへ自動マージします。自分でPRやマージを操作する必要はありません。
 
 初回だけリポジトリを取得します。Docker Desktopと[uv](https://docs.astral.sh/uv/)を用意し、Docker Desktopを起動してください。
 
 ```sh
 git clone git@github.com:Yutarotaro/postgresql-dojo.git
 cd postgresql-dojo
-git switch practice
+git switch practice/01
 ```
 
 毎回は`./dojo`だけで始められます。
@@ -25,7 +25,7 @@ git switch practice
 1. 問題番号を選びます。問題文と入力テーブル・出力例が表示されます。
 2. `e`でエディタを開き、SQLを書いて保存します。
 3. `t`でローカル採点します。DB起動と依存関係の準備も自動です。
-4. `s`で提出します。差分を確認して`y`を入力すると、選んだ問題の解答をコミットして`practice`へpushします。
+4. `s`で提出します。差分を確認して`y`を入力すると、選んだ問題の解答をコミットして`practice/01`へpushします。
 5. メニューはActionsの採点とPages公開を待ち、判定と自動マージ結果を表示します。Ctrl+Cで待機だけ中断できます。`w`で後から再確認できます。
 
 エディタは`DOJO_EDITOR`、`VISUAL`、`EDITOR`の順に参照します。未設定ならVS Codeの`code --wait`、なければ`vi`を使います。VS Codeでは編集したタブを閉じるとメニューへ戻ります。例として`DOJO_EDITOR='code --wait' ./dojo`で指定できます。
@@ -38,7 +38,7 @@ git switch practice
 ./dojo test 1
 git add exercises/01/answer.sql
 git commit -m "feat: 問題01に解答"
-git push origin practice
+git push origin practice/01
 ```
 
 Pagesは最新のActions実行を90秒ごとに確認します。「最新状況を確認」で手動確認もできます。採点・公開中は`WJ`と表示し、下の結果が前回のものだと明示します。新しい結果が公開されると自動で読み直します。GitHub APIの通信失敗・利用制限時は最新状態を断定せず、表示中のコミットと実行ログを案内します。
@@ -60,7 +60,7 @@ Pagesは最新のActions実行を90秒ごとに確認します。「最新状況
 
 Actionsが緑でも全問合格とは限りません。達成率は合格した問題だけを数えます。
 
-全問合格を確認する場合はActionsの`Run workflow`でブランチに`practice`を選び、`strict`を有効にします。ローカルでは`uv run python -m grader --strict`を実行します。このモードでは未着手も終了コード1になります。
+全問合格を確認する場合はActionsの`Run workflow`でブランチに`practice/01`を選び、`strict`を有効にします。ローカルでは`uv run python -m grader --strict`を実行します。このモードでは未着手も終了コード1になります。
 
 - SELECT問題は列名・列順・行順・値・重複数を比較します。numericは末尾の0を除いた文字列、dateやtimestampはISO形式の文字列に正規化します。
 - 通常データと追加データで採点します。追加データには同額・同時刻・NULL・0円が含まれます。
@@ -110,15 +110,15 @@ DBは`localhost:55432`、ユーザー・パスワード・DB名はすべて`dojo
 
 Actionsが成功し、mainとの差分が`exercises/番号/answer.sql`だけで、変更した問題がすべてACの場合に取り込みます。未提出に戻す変更、教材・採点基盤・期待値・workflowの変更は自動マージしません。
 
-mainの先端を、採点済みのコミットへfast-forwardで進めます。force pushや新しいマージコミットは作りません。新しい提出が届いている場合は古い提出を取り込みません。mainとpracticeが分岐している場合も止め、Pagesに取り込みが必要なことを表示します。
+mainの先端を、採点済みのコミットへfast-forwardで進めます。force pushや新しいマージコミットは作りません。新しい提出が届いている場合は古い提出を取り込みません。mainとpractice/01が分岐している場合も止め、Pagesに取り込みが必要なことを表示します。
 
 ## Pagesの更新
 
-`practice`へのpushで採点結果をGitHub Pagesに公開します。不正解があっても、レポートが生成できれば更新します。PRと他のブランチでは採点のみ行い、`practice-report` artifactにHTMLとJSONを保存します。
+`practice/01`へのpushで採点結果をGitHub Pagesに公開します。不正解があっても、レポートが生成できれば更新します。PRと他のブランチでは採点のみ行い、`practice-report` artifactにHTMLとJSONを保存します。
 
 画面には問題文・入力テーブル・出力例・判定詳細・学習ブランチ・採点コミット・最新提出・自動マージの状態を表示します。問題はPages内で開くため、GitHubへ移動する必要はありません。過去の実行はActionsの履歴で確認できます。リポジトリとダッシュボードは公開です。
 
-教材の更新を取り込む場合は、作業をコミットした後、`practice`で`git fetch origin`、`git merge origin/main`を実行します。自分の解答との競合があれば解消してからpushします。
+教材の更新を取り込む場合は、作業をコミットした後、`practice/01`で`git fetch origin`、`git merge origin/main`を実行します。自分の解答との競合があれば解消してからpushします。
 
 - [Pagesの公式カスタムワークフロー](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 - [GitHub公式の実行状況API](https://docs.github.com/en/rest/actions/workflow-runs)
