@@ -13,7 +13,13 @@ test('queued and running submissions keep the previous results explicit', () => 
     const state = submissionState({...run, id: 13, status}, report);
     assert.equal(state.code, 'WJ');
     assert.match(state.text, /最後に公開された/);
+    assert.doesNotMatch(state.text, /採点中|採点・公開処理中/);
   }
+});
+test('published result is current while Actions is still finishing', () => {
+  const state = submissionState({...run, status: 'in_progress'}, report);
+  assert.equal(state.code, 'DONE');
+  assert.match(state.text, /公開済み/);
 });
 test('same commit rerun is not confused with previous attempt', () => {
   assert.equal(submissionState({...run, run_attempt: 2}, report).code, 'PUBLISHING');

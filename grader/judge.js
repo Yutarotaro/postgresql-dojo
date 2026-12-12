@@ -2,7 +2,8 @@ function submissionState(run, report) {
   if (!run) return {code: 'UNKNOWN', text: '提出が見つかりません。下の表は表示中の採点結果です。'};
   const same = String(run.id) === report.run_id && String(run.run_attempt) === report.run_attempt;
   if (run.status !== 'completed') {
-    return {code: 'WJ', text: 'WJ · 採点・公開処理中。下の表は最後に公開された結果です。'};
+    if (same) return {code: 'DONE', text: '採点結果は公開済み · 下の表がこの提出の結果です。Actionsの終了を確認中です。'};
+    return {code: 'WJ', text: 'WJ · 提出処理中。下の表は最後に公開された結果です。'};
   }
   if (same) return {code: 'DONE', text: '採点完了 · 下の表がこの提出の結果です。'};
   if (run.conclusion === 'cancelled') return {code: 'CANCELLED', text: '提出の処理がキャンセルされました。下の表は前回の結果です。'};

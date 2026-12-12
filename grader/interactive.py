@@ -104,7 +104,12 @@ def wait_for_submission(sha, exercise_id):
                         return
             if run and run['status'] == 'completed':
                 break
-            print('WJ: 採点・公開中です。' if run else 'WJ: Actionsの開始を待っています。', flush=True)
+            if not run:
+                print('WJ: Actionsの開始を待っています。', flush=True)
+            elif verdict_shown:
+                print('採点完了。自動マージ・公開の完了を待っています。', flush=True)
+            else:
+                print('WJ: 採点結果を待っています。', flush=True)
         except (HTTPError, URLError) as exc:
             print(f'状況取得に失敗しました: {exc}。再試行します。', flush=True)
         time.sleep(10)
@@ -147,7 +152,7 @@ def show_submission():
         return
     print(f"提出 {run['head_sha'][:7]}  {run['status']}  {run['conclusion'] or 'WJ'}")
     if run['status'] != 'completed':
-        print('WJ: 採点・公開処理中です。')
+        print('WJ: 提出処理中です。採点・自動マージ・公開の状況を確認しています。')
         return
     report = fetch_json(PAGES + 'results.json?run=' + str(run['id']))
     if report.get('run_id') != str(run['id']) or report.get('run_attempt') != str(run['run_attempt']):
