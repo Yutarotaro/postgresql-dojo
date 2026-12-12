@@ -20,7 +20,7 @@ case "${1:-menu}" in
     exec uv run --frozen python -m http.server 8000 --bind 127.0.0.1 --directory site
     ;;
   help|--help|-h)
-    printf '%s\n' './dojo               対話メニュー（問題・編集・採点・提出）' './dojo test 1        1問目を採点（DB起動・依存関係の準備も自動）' './dojo test          全問を採点' './dojo test --strict 未提出も失敗にする' './dojo preview       ローカルの結果画面を開くためのサーバーを起動' '' '提出: git add exercises/01/answer.sql && git commit -m "feat: 問題01に解答" && git push origin practice'
+    printf '%s\n' './dojo               対話メニュー（問題・編集・採点・提出）' './dojo test 1        1問目を採点（DB起動・依存関係の準備も自動）' './dojo test          全問を採点' './dojo test --strict 未提出も失敗にする' './dojo preview       ローカルの結果画面を開くためのサーバーを起動' '' '提出: git add exercises/01/answer.sql && git commit -m "feat: 問題01に解答" && git push origin practice/01'
     ;;
   *) echo '不明なコマンドです。./dojo help を確認してください。' >&2; exit 2 ;;
 esac

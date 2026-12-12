@@ -27,12 +27,12 @@ test('merge execution uses exactly the tested SHA and never forces the update',(
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'dojo-merge-'));
   try {
     fs.mkdirSync(path.join(temp,'report'));
-    fs.writeFileSync(path.join(temp,'report/results.json'),JSON.stringify({commit:'tested',branch:'practice',results:[{id:'01',verdict:'AC',status:'passed'}]}));
+    fs.writeFileSync(path.join(temp,'report/results.json'),JSON.stringify({commit:'tested',branch:'practice/01',results:[{id:'01',verdict:'AC',status:'passed'}]}));
     const mock=path.join(temp,'gh');
     fs.writeFileSync(mock,`#!/usr/bin/env node
 const fs=require('node:fs');const a=process.argv.slice(2);const body=a.includes('--input')?JSON.parse(fs.readFileSync(0,'utf8')):null;
 fs.appendFileSync(process.env.MOCK_LOG,JSON.stringify({args:a,body})+'\\n');
-if(a[1].endsWith('/git/ref/heads/practice')) console.log(JSON.stringify({object:{sha:process.env.MOCK_HEAD}}));
+if(a[1].endsWith('/git/ref/heads/practice/01')) console.log(JSON.stringify({object:{sha:process.env.MOCK_HEAD}}));
 else if(a[1].includes('/compare/')) console.log(JSON.stringify({status:'ahead',files:[{filename:'exercises/01/answer.sql',status:'modified'}]}));
 else console.log(JSON.stringify({object:{sha:body.sha}}));
 `);

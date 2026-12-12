@@ -41,8 +41,8 @@ def edit(exercise):
 
 def submit(exercise):
     branch = command(['git', 'branch', '--show-current'], capture=True).stdout.strip()
-    if branch != 'practice':
-        print('提出はpracticeブランチから行います。作業を保存して git switch practice を実行してください。')
+    if branch != 'practice/01':
+        print('提出はpractice/01ブランチから行います。作業を保存して git switch practice/01 を実行してください。')
         return
     path = f"exercises/{exercise['id']}/answer.sql"
     staged = command(['git', 'diff', '--cached', '--name-only'], capture=True).stdout.splitlines()
@@ -52,9 +52,9 @@ def submit(exercise):
     diff = command(['git', 'diff', 'HEAD', '--', path], capture=True).stdout
     if diff:
         print(diff)
-        prompt = f'{path}をコミットし、origin/practiceへ提出しますか？ [y/N] '
+        prompt = f'{path}をコミットし、origin/practice/01へ提出しますか？ [y/N] '
     else:
-        prompt = 'この問題に未コミットの変更はありません。コミット済みのpracticeをpushしますか？ [y/N] '
+        prompt = 'この問題に未コミットの変更はありません。コミット済みのpractice/01をpushしますか？ [y/N] '
     if input(prompt).strip().lower() != 'y':
         print('提出を取り消しました。')
         return
@@ -62,7 +62,7 @@ def submit(exercise):
         command(['git', 'add', '--', path])
         command(['git', 'commit', '--only', '-m', f"feat: 問題{exercise['id']}に解答", '--', path])
     sha = command(['git', 'rev-parse', 'HEAD'], capture=True).stdout.strip()
-    command(['git', 'push', '--set-upstream', 'origin', 'practice'])
+    command(['git', 'push', '--set-upstream', 'origin', 'practice/01'])
     print(f'提出 {sha[:7]}。採点を待っています。Ctrl+Cで待機だけ中断できます。', flush=True)
     try:
         wait_for_submission(sha, exercise['id'])
@@ -81,7 +81,7 @@ def wait_for_submission(sha, exercise_id):
     run = None
     while time.monotonic() < deadline:
         try:
-            data = fetch_json(f'https://api.github.com/repos/{REPO}/actions/workflows/practice.yml/runs?branch=practice&head_sha={sha}&per_page=5')
+            data = fetch_json(f'https://api.github.com/repos/{REPO}/actions/workflows/practice.yml/runs?branch=practice%2F01&head_sha={sha}&per_page=5')
             run = next((item for item in data['workflow_runs'] if item['head_sha'] == sha and item['event'] != 'pull_request'), None)
             if run and run['status'] == 'completed':
                 break
@@ -120,7 +120,7 @@ def wait_for_submission(sha, exercise_id):
 
 
 def show_submission():
-    data = fetch_json(f'https://api.github.com/repos/{REPO}/actions/workflows/practice.yml/runs?branch=practice&per_page=5')
+    data = fetch_json(f'https://api.github.com/repos/{REPO}/actions/workflows/practice.yml/runs?branch=practice%2F01&per_page=5')
     run = next((run for run in data['workflow_runs'] if run['event'] != 'pull_request'), None)
     if run is None:
         print('提出はまだありません。')

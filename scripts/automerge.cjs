@@ -7,7 +7,7 @@ function eligibility(comparison, results) {
     return {state:'unchanged', message:'mainに取り込む新しい変更はありません。'};
   }
   if (comparison.status !== 'ahead') {
-    return {state:'needs_update', message:'mainの更新をpracticeへ取り込んでから再提出してください。'};
+    return {state:'needs_update', message:'mainの更新をpractice/01へ取り込んでから再提出してください。'};
   }
   if (files.length >= 300 || files.some(file => file.status !== 'modified' || !/^exercises\/\d{2}\/answer\.sql$/.test(file.filename))) {
     return {state:'blocked', message:'解答以外の変更が含まれるため、自動マージしません。'};
@@ -33,10 +33,10 @@ function main() {
   let result = {state:'error', message:'自動マージを完了できませんでした。', commit:sha};
   try {
     const report = JSON.parse(fs.readFileSync('report/results.json','utf8'));
-    if (report.commit !== sha || report.branch !== 'practice' || report.results.some(item => item.status === 'failed')) {
+    if (report.commit !== sha || report.branch !== 'practice/01' || report.results.some(item => item.status === 'failed')) {
       throw new Error('採点結果が提出コミットと一致しないか、不合格です。');
     }
-    const head = api('repos/' + repo + '/git/ref/heads/practice');
+    const head = api('repos/' + repo + '/git/ref/heads/practice/01');
     if (head.object.sha !== sha) {
       result = {state:'superseded', message:'新しい提出があるため、この提出は自動マージしません。',commit:sha};
       return;
