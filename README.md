@@ -4,17 +4,32 @@ SQLを一から書き、GitHub Actionsのテストを通して学ぶ24問の演�
 
 [学習ダッシュボード](https://yutarotaro.github.io/postgresql-dojo/) · [採点結果](https://github.com/Yutarotaro/postgresql-dojo/actions) · [テーブル定義](docs/schema.md)
 
-## 解いてpushする
+## 自分のアカウントで始める
 
-学習用の`practice/01`ブランチへpushすると、Actionsが自動採点し、[Pages](https://yutarotaro.github.io/postgresql-dojo/)を更新します。変更した解答がすべてACならmainへ自動マージします。自分でPRやマージを操作する必要はありません。
-
-初回だけリポジトリを取得します。Docker Desktopと[uv](https://docs.astral.sh/uv/)を用意し、Docker Desktopを起動してください。
+Git、[GitHub CLI](https://cli.github.com/)、[uv](https://docs.astral.sh/uv/) を用意します。ローカル採点には Docker Compose が必要です。Git のユーザー名とメールアドレスを設定してから、保存先の親ディレクトリで実行してください。
 
 ```sh
-git clone git@github.com:Yutarotaro/postgresql-dojo.git
-cd postgresql-dojo
-git switch practice/01
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
+curl -fsSL https://raw.githubusercontent.com/Yutarotaro/postgresql-dojo/main/scripts/setup.py -o setup-dojo.py && uv run --no-project --python 3.12 setup-dojo.py
 ```
+
+ログイン済みで Git の認証も設定済みなら、最後の1行だけ実行します。スクリプトは個人アカウントに公開 Fork を作り、Actions と Pages を有効にします。全24問の解答を空欄に戻し、自分の公開先を設定して、Fork の `main` と `practice/01` にまとめて push します。配布元のコミット履歴は残ります。提出した SQL と採点結果は公開されます。
+
+```sh
+cd postgresql-dojo
+./dojo
+```
+
+初回の採点が終わると、スクリプトが表示した URL で進捗を確認できます。同名のフォルダや学習中の Fork がある場合は初期化を中止します。既にセットアップした Fork を別の端末で使う場合は、次のように取得してください。
+
+```sh
+git clone --branch practice/01 https://github.com/自分のユーザー名/postgresql-dojo.git
+```
+
+## 解いてpushする
+
+`practice/01` に提出すると Actions が採点し、Pages を更新します。変更した解答がすべて AC なら自動で main に取り込みます。
 
 毎回は`./dojo`だけで始められます。
 
