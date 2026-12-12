@@ -38,8 +38,8 @@ jobs:
     env:
       DATABASE_URL: postgresql://dojo:dojo@localhost:5432/dojo
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - run: uv sync --frozen --dev
@@ -57,7 +57,7 @@ jobs:
           fi
       - name: Save report
         if: ${{ !cancelled() && steps.answers.outcome != 'skipped' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: practice-report
           path: site/
@@ -65,7 +65,7 @@ jobs:
       - name: Prepare Pages artifact
         id: pages
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.answers.outcome != 'skipped' }}
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: site/
 
@@ -83,4 +83,4 @@ jobs:
     steps:
       - name: Deploy progress
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
