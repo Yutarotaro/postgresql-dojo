@@ -25,14 +25,16 @@ if (typeof document !== 'undefined') {
   }).then(merged => {
     document.querySelector('#merge-state').textContent = merged.commit === report.commit ? merged.message : '表示中の結果とマージ情報が異なります。最新状況を確認してください。';
   }).catch(error => { document.querySelector('#merge-state').textContent = 'マージ状況を取得できません: ' + error.message; });
-  let busy = false;
-  let lastCheck = 0;
+  const checkedAt = document.querySelector('#checked-at');
+  checkedAt.setAttribute('role', 'status');
 
   async function checkSubmission() {
-    if (busy || Date.now() - lastCheck < 10000) return;
-    busy = true;
+    if (refresh.disabled) return;
+    const started = Date.now();
     refresh.disabled = true;
-    lastCheck = Date.now();
+    refresh.setAttribute('aria-busy', 'true');
+    refresh.textContent = '確認中…';
+    checkedAt.textContent = '最新の提出状況を確認しています。';
     try {
       const url = 'https://api.github.com/repos/' + report.repository + '/actions/workflows/practice.yml/runs?branch=practice%2F01&per_page=5';
       const response = await fetch(url, {headers: {Accept: 'application/vnd.github+json'}});
@@ -59,14 +61,15 @@ if (typeof document !== 'undefined') {
           location.replace(target.href);
         }
       }
-      document.querySelector('#checked-at').textContent = '状況確認 ' + new Date().toLocaleTimeString() + ' · 90秒ごとに自動確認';
+      checkedAt.textContent = '最終確認 ' + new Date().toLocaleTimeString() + ' · 90秒ごとに自動確認';
     } catch (error) {
       panel.dataset.state = 'UNKNOWN';
       state.textContent = '最新状況を取得できません。下の表は最後に公開された結果です。';
-      document.querySelector('#checked-at').textContent = error.message;
+      checkedAt.textContent = error.message;
     } finally {
-      busy = false;
-      refresh.disabled = false;
+      refresh.removeAttribute('aria-busy');
+      refresh.textContent = '最新状況を確認';
+      setTimeout(() => { refresh.disabled = false; }, Math.max(0, 10000 - (Date.now() - started)));
     }
   }
 
