@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       strict:
-        description: '未着手も失敗にする（全問合格チャレンジ）'
+        description: '未提出も失敗にする（全問ACチャレンジ）'
         type: boolean
         default: false
 
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      report_ready: ${{ steps.pages.outcome == 'success' }}
+      report_ready: ${{ steps.report.outcome == 'success' }}
     services:
       postgres:
         image: postgres:17
@@ -43,6 +43,8 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen --dev
+      - name: Verify judge and merge rules
+        run: node --test tests/*.test.cjs
       - name: Verify grader
         run: uv run pytest -q
       - name: Grade answers
@@ -56,31 +58,71 @@ jobs:
             uv run python -m grader
           fi
       - name: Save report
+        id: report
         if: ${{ !cancelled() && steps.answers.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: practice-report
           path: site/
           if-no-files-found: error
-      - name: Prepare Pages artifact
-        id: pages
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.answers.outcome != 'skipped' }}
-        uses: actions/upload-pages-artifact@v5.0.0
-        with:
-          path: site/
 
-  deploy:
+  merge:
     needs: grade
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.grade.outputs.report_ready == 'true' }}
+    if: ${{ github.ref == 'refs/heads/practice' && github.event_name != 'pull_request' && needs.grade.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Download tested report
+        run: gh run download "$GITHUB_RUN_ID" --name practice-report --dir report
+      - name: Merge only accepted answers
+        run: node scripts/automerge.cjs
+      - name: Save merge result
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: merge-report
+          path: merge.json
+          if-no-files-found: error
+
+  deploy:
+    needs: [grade, merge]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/practice' && github.event_name != 'pull_request' && needs.grade.outputs.report_ready == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MERGE_RESULT: ${{ needs.merge.result }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Download judge report
+        run: gh run download "$GITHUB_RUN_ID" --name practice-report --dir site
+      - name: Attach merge result
+        run: |
+          if [ "$MERGE_RESULT" != "skipped" ] && gh run download "$GITHUB_RUN_ID" --name merge-report --dir merge-report; then
+            cp merge-report/merge.json site/merge.json
+          else
+            node -e 'const fs=require("fs"); const report=JSON.parse(fs.readFileSync("site/results.json")); const failed=report.results.some(r=>r.status==="failed"); fs.writeFileSync("site/merge.json",JSON.stringify({commit:report.commit,state:failed?"rejected":"error",message:failed?"AC以外の解答があるため、自動マージしませんでした。":"自動マージの結果を取得できませんでした。未提出を含むstrictモードでもマージは行いません。"}));'
+          fi
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: site/
       - name: Deploy progress
         id: deployment
         uses: actions/deploy-pages@v5.0.1
