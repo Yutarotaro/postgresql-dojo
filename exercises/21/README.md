@@ -6,6 +6,6 @@ customersにid=99、name=Haru、city=Nagoya、joined_on=2024-05-01の顧客を�
 
 1. [テーブル定義](../../docs/schema.md)を確認します。
 2. `answer.sql`にSQLを1文書きます。
-3. `uv run python -m grader 21`で採点します。
+3. `./dojo test 21`で採点します。
 
 各問題は独立しています。データは毎回初期状態に戻ります。

@@ -4,167 +4,280 @@
     "chapter": "基礎",
     "title": "列を選ぶ",
     "task": "customersからidとnameを取得し、id昇順で返してください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "customers"
+    ],
+    "output_tables": []
   },
   {
     "id": "02",
     "chapter": "基礎",
     "title": "条件で絞る",
     "task": "Tokyo在住のcustomersのidとnameをid昇順で返してください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "customers"
+    ],
+    "output_tables": []
   },
   {
     "id": "03",
     "chapter": "基礎",
     "title": "並べ替えと上位件数",
     "task": "productsから価格が高い順に3件のid、name、priceを返してください。同額はid昇順です。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "products"
+    ],
+    "output_tables": []
   },
   {
     "id": "04",
     "chapter": "基礎",
     "title": "NULLを扱う",
     "task": "customersのidとcityをid昇順で返してください。cityがNULLならunknownという文字列にしてください。列名はcityです。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "customers"
+    ],
+    "output_tables": []
   },
   {
     "id": "05",
     "chapter": "基礎",
     "title": "重複を除く",
     "task": "productsのcategoryを重複なし、category昇順で返してください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "products"
+    ],
+    "output_tables": []
   },
   {
     "id": "06",
     "chapter": "集計",
     "title": "カテゴリ別の集計",
     "task": "productsをcategory別に集計してください。category、product_count、average_priceをcategory昇順で返します。平均価格は小数第2位までROUNDしてください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "products"
+    ],
+    "output_tables": []
   },
   {
     "id": "07",
     "chapter": "集計",
     "title": "HAVINGで絞る",
     "task": "paidの注文が2件以上ある顧客のcustomer_idとorder_countをcustomer_id昇順で返してください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "orders"
+    ],
+    "output_tables": []
   },
   {
     "id": "08",
     "chapter": "JOIN",
     "title": "注文と顧客を結合",
     "task": "全注文のorder_idとcustomer_nameをorder_id昇順で返してください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "customers",
+      "orders"
+    ],
+    "output_tables": []
   },
   {
     "id": "09",
     "chapter": "JOIN",
     "title": "注文ゼロの顧客を残す",
     "task": "全顧客のcustomer_idとorder_countをcustomer_id昇順で返してください。全statusを数え、注文がない顧客は0です。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "customers",
+      "orders"
+    ],
+    "output_tables": []
   },
   {
     "id": "10",
     "chapter": "JOIN",
     "title": "明細から売上を計算",
     "task": "paidの各注文のorder_idとtotalをorder_id昇順で返してください。金額はquantity * unit_priceの合計です。products.priceではありません。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "orders",
+      "order_items"
+    ],
+    "output_tables": []
   },
   {
     "id": "11",
     "chapter": "JOIN",
     "title": "一度も売れていない商品",
     "task": "paidの注文に一度も含まれていない商品のidとnameをid昇順で返してください。pendingとcancelledは売上に含めません。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "products",
+      "orders",
+      "order_items"
+    ],
+    "output_tables": []
   },
   {
     "id": "12",
     "chapter": "集計",
     "title": "条件ごとの件数",
     "task": "全顧客のcustomer_id、paid_count、other_countをcustomer_id昇順で返してください。other_countはpendingとcancelledの件数です。注文なしは両方0です。FILTER句を調べてみてください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "customers",
+      "orders"
+    ],
+    "output_tables": []
   },
   {
     "id": "13",
     "chapter": "CTE",
     "title": "顧客ごとの累計購入額",
     "task": "paidの購入額が2000以上のcustomer_idとtotalをcustomer_id昇順で返してください。明細のquantity * unit_priceを合計します。CTEを使って集計と絞り込みを分けてみてください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "orders",
+      "order_items"
+    ],
+    "output_tables": []
   },
   {
     "id": "14",
     "chapter": "ウィンドウ関数",
     "title": "カテゴリ内ランキング",
     "task": "productsのid、category、price、price_rankをcategory昇順、price降順、id昇順で返してください。順位はカテゴリ内で価格が高い順、同額同順位、次の順位を飛ばさない方式です。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "products"
+    ],
+    "output_tables": []
   },
   {
     "id": "15",
     "chapter": "ウィンドウ関数",
     "title": "顧客ごとの最新注文",
     "task": "注文がある顧客のcustomer_idとorder_idをcustomer_id昇順で返してください。全statusが対象です。最新はordered_at降順、同時刻ならidが大きい注文です。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "orders"
+    ],
+    "output_tables": []
   },
   {
     "id": "16",
     "chapter": "ウィンドウ関数",
     "title": "売上の累積",
     "task": "paid注文のorder_idとrunning_totalをordered_at昇順、id昇順で返してください。running_totalはその注文までの明細売上の累計です。同時刻の注文も1件ずつ加算します。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "orders",
+      "order_items"
+    ],
+    "output_tables": []
   },
   {
     "id": "17",
     "chapter": "PostgreSQL",
     "title": "日付の欠損を埋める",
     "task": "UTCの2024-01-01から2024-01-05までのdayとorder_countをday昇順で返してください。dayはdate型、paidのみ数え、注文のない日も0で出してください。generate_seriesを調べてみてください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "orders"
+    ],
+    "output_tables": []
   },
   {
     "id": "18",
     "chapter": "PostgreSQL",
     "title": "JSONBを検索",
     "task": "attributesのcolorがblueのproductsのidとnameをid昇順で返してください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "products"
+    ],
+    "output_tables": []
   },
   {
     "id": "19",
     "chapter": "PostgreSQL",
     "title": "配列を検索",
     "task": "tagsにsaleを含むproductsのidとnameをid昇順で返してください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "products"
+    ],
+    "output_tables": []
   },
   {
     "id": "20",
     "chapter": "CTE",
     "title": "再帰で組織をたどる",
     "task": "employeesのid、name、depthをid昇順で返してください。manager_idがNULLの社員のdepthは0、その部下は1です。再帰CTEで任意の深さに対応してください。",
-    "mode": "query"
+    "mode": "query",
+    "input_tables": [
+      "employees"
+    ],
+    "output_tables": []
   },
   {
     "id": "21",
     "chapter": "更新",
     "title": "行を追加する",
     "task": "customersにid=99、name=Haru、city=Nagoya、joined_on=2024-05-01の顧客を追加してください。他の行は変更しません。単一のINSERT文を書いてください。",
-    "mode": "statement"
+    "mode": "statement",
+    "input_tables": [
+      "customers"
+    ],
+    "output_tables": [
+      "customers"
+    ]
   },
   {
     "id": "22",
     "chapter": "更新",
     "title": "条件付きで更新",
     "task": "productsのstationeryカテゴリの全商品を現在価格の90%にしてください。他のカテゴリは変更しません。単一のUPDATE文を書いてください。",
-    "mode": "statement"
+    "mode": "statement",
+    "input_tables": [
+      "products"
+    ],
+    "output_tables": [
+      "products"
+    ]
   },
   {
     "id": "23",
     "chapter": "更新",
     "title": "不要な明細を削除",
     "task": "cancelled注文のorder_itemsだけを削除してください。ordersと他の明細は残します。単一のDELETE文を書いてください。",
-    "mode": "statement"
+    "mode": "statement",
+    "input_tables": [
+      "orders",
+      "order_items"
+    ],
+    "output_tables": [
+      "order_items"
+    ]
   },
   {
     "id": "24",
     "chapter": "更新",
     "title": "競合時に更新する",
     "task": "customersのid=1をname=Aoi Updated、city=Fukuokaにしてください。joined_onは既存値を保ちます。id=1が存在しない場合はjoined_on=2024-06-01として追加します。単一のINSERT ... ON CONFLICT文を書いてください。",
-    "mode": "statement"
+    "mode": "statement",
+    "input_tables": [
+      "customers"
+    ],
+    "output_tables": [
+      "customers"
+    ]
   }
 ]

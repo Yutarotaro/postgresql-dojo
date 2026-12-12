@@ -11,6 +11,19 @@ from pglast.parser import ParseError
 
 ROOT = Path(__file__).resolve().parents[1]
 DSN = os.environ.get('DATABASE_URL', 'postgresql://dojo:dojo@localhost:55432/dojo')
+VERDICTS = {'--': ('pending', '未提出'), 'AC': ('passed', '正解'), 'WA': ('failed', '不正解'), 'RE': ('failed', 'SQLエラー'), 'TLE': ('failed', '時間切れ')}
+
+
+class QueryError(ValueError):
+    def __init__(self, message, code):
+        super().__init__(message)
+        self.code = code
+
+
+def outcome(code):
+    return {'verdict': code, 'status': VERDICTS[code][0]}
+
+
 TABLES = ('customers', 'products', 'orders', 'order_items', 'employees')
 
 
@@ -72,29 +85,42 @@ def evaluate(source, exercise, variant):
                     return {'columns': [col.name for col in cursor.description], 'rows': normalize(cursor.fetchmany(1001))}
                 return snapshot(conn)
             except psycopg.Error as exc:
-                raise ValueError(f'{exc.sqlstate}: {exc.diag.message_primary}') from exc
+                raise QueryError(f'{exc.sqlstate}: {exc.diag.message_primary}', 'TLE' if exc.sqlstate == '57014' else 'RE') from exc
 
 
 def grade(exercise, source):
-    result = {**exercise, 'status': 'pending', 'message': 'answer.sqlにSQLを書いてください。'}
+    result = {**exercise, **outcome('--'), 'message': 'answer.sqlにSQLを書いてください。', 'cases': []}
     try:
         if not parse_answer(source, exercise['mode']):
             return result
         expected = json.loads((ROOT / 'exercises' / exercise['id'] / 'expected.json').read_text())
-        for variant, wanted in expected.items():
-            actual = evaluate(source, exercise, variant)
-            if actual != wanted:
-                result.update(status='failed', message=f'{variant}データの結果が一致しません。列名・行順・NULL・重複・更新対象を確認してください。', case=variant, expected=wanted, actual=actual)
+        result['cases'] = [{'name': name, 'verdict': '--'} for name in expected]
+        for case in result['cases']:
+            variant = case['name']
+            wanted = expected[variant]
+            try:
+                actual = evaluate(source, exercise, variant)
+            except QueryError as exc:
+                case.update(verdict=exc.code, message=str(exc))
+                result.update(outcome(exc.code), message=str(exc), case=variant)
                 return result
-        result.update(status='passed', message='すべてのデータセットで合格しました。')
+            if actual != wanted:
+                case['verdict'] = 'WA'
+                result.update(outcome('WA'), message=f'{variant}データの結果が一致しません。列名・行順・NULL・重複・更新対象を確認してください。', case=variant, expected=wanted, actual=actual)
+                return result
+            case['verdict'] = 'AC'
+        result.update(outcome('AC'), message='すべてのデータセットで合格しました。')
     except (ParseError, ValueError) as exc:
-        result.update(status='failed', message=str(exc))
+        result.update(outcome('RE'), message=str(exc))
     return result
 
 
 def report(results):
     return {
         'generated_at': datetime.now(timezone.utc).isoformat(),
+        'branch': os.environ.get('GITHUB_HEAD_REF') or os.environ.get('GITHUB_REF_NAME', 'local'),
+        'run_id': os.environ.get('GITHUB_RUN_ID', ''),
+        'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT', ''),
         'commit': os.environ.get('GITHUB_SHA', 'local'),
         'repository': os.environ.get('GITHUB_REPOSITORY', 'Yutarotaro/postgresql-dojo'),
         'results': results,

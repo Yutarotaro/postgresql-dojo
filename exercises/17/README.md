@@ -6,6 +6,6 @@ UTCの2024-01-01から2024-01-05までのdayとorder_countをday昇順で返し�
 
 1. [テーブル定義](../../docs/schema.md)を確認します。
 2. `answer.sql`にSQLを1文書きます。
-3. `uv run python -m grader 17`で採点します。
+3. `./dojo test 17`で採点します。
 
 各問題は独立しています。データは毎回初期状態に戻ります。
