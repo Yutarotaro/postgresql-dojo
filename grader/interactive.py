@@ -3,6 +3,7 @@ import os
 import shlex
 import subprocess
 import time
+import tempfile
 import webbrowser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -78,13 +79,32 @@ def fetch_json(url):
 def wait_for_submission(sha, exercise_id):
     deadline = time.monotonic() + 300
     run = None
+    verdict_shown = False
     while time.monotonic() < deadline:
         try:
             data = fetch_json(f'https://api.github.com/repos/{REPO}/actions/workflows/practice.yml/runs?branch=practice%2F01&head_sha={sha}&per_page=5')
             run = next((item for item in data['workflow_runs'] if item['head_sha'] == sha and item['event'] != 'pull_request'), None)
+            if run and not verdict_shown:
+                jobs = fetch_json(f'https://api.github.com/repos/{REPO}/actions/runs/{run["id"]}/jobs')
+                grade_job = next((job for job in jobs['jobs'] if job['name'] == 'grade'), None)
+                if grade_job and grade_job['status'] == 'completed':
+                    with tempfile.TemporaryDirectory() as directory:
+                        download = subprocess.run(
+                            ['gh', 'run', 'download', str(run['id']), '--name', 'practice-report', '--dir', directory],
+                            cwd=ROOT, capture_output=True, text=True,
+                        )
+                        if download.returncode == 0:
+                            report = json.loads((Path(directory) / 'results.json').read_text())
+                            if report['commit'] == sha and report['run_id'] == str(run['id']):
+                                result = next(item for item in report['results'] if item['id'] == exercise_id)
+                                print(f"採点完了: {result['id']} {result['verdict']} · {result['message']}", flush=True)
+                                verdict_shown = True
+                    if grade_job['conclusion'] == 'failure' and not verdict_shown:
+                        print('採点ジョブに失敗しました。Actionsのログを確認してください。')
+                        return
             if run and run['status'] == 'completed':
                 break
-            print('WJ: 採点中です。' if run else 'WJ: Actionsの開始を待っています。', flush=True)
+            print('WJ: 採点・公開中です。' if run else 'WJ: Actionsの開始を待っています。', flush=True)
         except (HTTPError, URLError) as exc:
             print(f'状況取得に失敗しました: {exc}。再試行します。', flush=True)
         time.sleep(10)
@@ -96,8 +116,9 @@ def wait_for_submission(sha, exercise_id):
         try:
             report = fetch_json(PAGES + 'results.json?run=' + str(run['id']))
             if report.get('run_id') == str(run['id']) and report.get('run_attempt') == str(run['run_attempt']):
-                result = next(item for item in report['results'] if item['id'] == exercise_id)
-                print(f"{result['id']} {result['verdict']} · {result['message']}")
+                if not verdict_shown:
+                    result = next(item for item in report['results'] if item['id'] == exercise_id)
+                    print(f"{result['id']} {result['verdict']} · {result['message']}")
                 break
         except (HTTPError, URLError):
             pass
