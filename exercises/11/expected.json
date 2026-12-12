@@ -1,0 +1,34 @@
+{
+  "base": {
+    "columns": [
+      "id",
+      "name"
+    ],
+    "rows": [
+      [
+        4,
+        "Lamp"
+      ],
+      [
+        6,
+        "Poster"
+      ]
+    ]
+  },
+  "edge": {
+    "columns": [
+      "id",
+      "name"
+    ],
+    "rows": [
+      [
+        4,
+        "Lamp"
+      ],
+      [
+        6,
+        "Poster"
+      ]
+    ]
+  }
+}

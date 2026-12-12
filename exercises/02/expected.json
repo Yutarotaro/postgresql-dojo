@@ -1,0 +1,38 @@
+{
+  "base": {
+    "columns": [
+      "id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Aoi"
+      ],
+      [
+        3,
+        "Mei"
+      ]
+    ]
+  },
+  "edge": {
+    "columns": [
+      "id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Aoi"
+      ],
+      [
+        3,
+        "Mei"
+      ],
+      [
+        6,
+        "Nao"
+      ]
+    ]
+  }
+}

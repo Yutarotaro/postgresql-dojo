@@ -1,0 +1,34 @@
+{
+  "base": {
+    "columns": [
+      "customer_id",
+      "total"
+    ],
+    "rows": [
+      [
+        1,
+        "2850"
+      ],
+      [
+        3,
+        "2400"
+      ]
+    ]
+  },
+  "edge": {
+    "columns": [
+      "customer_id",
+      "total"
+    ],
+    "rows": [
+      [
+        1,
+        "2850"
+      ],
+      [
+        3,
+        "2900"
+      ]
+    ]
+  }
+}

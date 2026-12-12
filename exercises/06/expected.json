@@ -1,0 +1,50 @@
+{
+  "base": {
+    "columns": [
+      "category",
+      "product_count",
+      "average_price"
+    ],
+    "rows": [
+      [
+        "home",
+        2,
+        "2100"
+      ],
+      [
+        "media",
+        2,
+        "1000"
+      ],
+      [
+        "stationery",
+        2,
+        "350"
+      ]
+    ]
+  },
+  "edge": {
+    "columns": [
+      "category",
+      "product_count",
+      "average_price"
+    ],
+    "rows": [
+      [
+        "home",
+        3,
+        "1400"
+      ],
+      [
+        "media",
+        2,
+        "1000"
+      ],
+      [
+        "stationery",
+        3,
+        "300"
+      ]
+    ]
+  }
+}
