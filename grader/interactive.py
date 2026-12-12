@@ -1,7 +1,6 @@
 import json
 import os
 import shlex
-import shutil
 import subprocess
 import time
 import webbrowser
@@ -35,7 +34,7 @@ def show_problem(exercise):
 
 def edit(exercise):
     configured = os.environ.get('DOJO_EDITOR') or os.environ.get('VISUAL') or os.environ.get('EDITOR')
-    editor = shlex.split(configured) if configured else (['code', '--wait'] if shutil.which('code') else ['vi'])
+    editor = shlex.split(configured) if configured else ['vi']
     command([*editor, str(ROOT / 'exercises' / exercise['id'] / 'answer.sql')])
 
 

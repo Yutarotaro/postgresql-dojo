@@ -28,7 +28,7 @@ git switch practice/01
 4. `s`で提出します。差分を確認して`y`を入力すると、選んだ問題の解答をコミットして`practice/01`へpushします。
 5. メニューはActionsの採点とPages公開を待ち、判定と自動マージ結果を表示します。Ctrl+Cで待機だけ中断できます。`w`で後から再確認できます。
 
-エディタは`DOJO_EDITOR`、`VISUAL`、`EDITOR`の順に参照します。未設定ならVS Codeの`code --wait`、なければ`vi`を使います。VS Codeでは編集したタブを閉じるとメニューへ戻ります。例として`DOJO_EDITOR='code --wait' ./dojo`で指定できます。
+エディタは`DOJO_EDITOR`、`VISUAL`、`EDITOR`の順に参照します。未設定なら`vi`を使います。`i`で入力し、`Esc`、`:wq`、Enterで保存してメニューに戻ります。VS Codeを使う場合は`DOJO_EDITOR='code --wait' ./dojo`で指定できます。
 
 不正解のまま提出しても構いません。WA・RE・TLEならmainへマージせず、Pagesに不合格の理由を表示します。修正して再び`s`で提出してください。
 
